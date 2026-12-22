@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التقرير الشهري لإدارة التدريب والتطوير | التيسير</title>
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS لقراءة ملفات Excel (.xlsx, .xls, .csv) بشكل آمن -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            cairo: ['Cairo', 'Tahoma', 'Arial', 'sans-serif'],
+                        },
+                        colors: {
+                            tayseer: {
+                                gold: '#E0A82E',
+                                goldDark: '#D49B24',
+                                banner: '#F9D876',
+                                goldLight: '#FDF6E3',
+                                dark: '#33373B',
+                                navy: '#1E293B',
+                                activeBlue: '#3B4CCA',
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Tahoma', 'Arial', sans-serif;
+            background-color: #F8FAFC;
+            color: #33373B;
+        }
+        /* شريط تمرير ناعم */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D49B24; }
+
+        /* تنسيق الطباعة الرسمي A4 */
+        @page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+        @media print {
+            *, *::before, *::after {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                box-shadow: none !important;
+            }
+            html, body {
+                background: #FFFFFF !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+            #app-shell,
+            #task-modal,
+            #month-modal,
+            #toast-container,
+            .no-print {
+                display: none !important;
+            }
+            #print-preview-overlay {
+                display: block !important;
+                position: static !important;
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                inset: auto !important;
+            }
+            #print-a4-sheet {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            .avoid-break {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12">
+
+    <!-- حاوية الإشعارات العائمة -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[10000] flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- واجهة التطبيق الرئيسية -->
+    <div id="app-shell" class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+
+        <!-- 1. الترويسة (Header) -->
+        <header class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+            <div class="h-1.5 bg-gradient-to-l from-[#E0A82E] via-[#F9D876] to-[#D49B24]"></div>
+            <div class="p-5 sm:p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- الشعار والعنوان -->
+                    <div class="flex items-center gap-3.5">
+                        <div class="flex-shrink-0">
+                            <svg width="54" height="54" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار التيسير">
+                                <path d="M50 8L88 46L70 64L50 44L30 64L12 46L50 8Z" fill="#E0A82E"/>
+                                <path d="M50 92L12 54L30 36L50 56L70 36L88 54L50 92Z" fill="#D49B24"/>
+                                <path d="M50 30L70 50L50 70L30 50L50 30Z" fill="#FFFFFF"/>
+                                <path d="M50 8L70 28L50 48L30 28L50 8Z" fill="#F5B82E" fill-opacity="0.75"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 leading-none mb-1.5">
+                                <span class="text-base sm:text-lg font-extrabold tracking-wider text-[#33373B]">TAYSEER</span>
+                                <span class="text-gray-300">|</span>
+                                <span class="text-base sm:text-lg font-extrabold text-[#D49B24]">التيسير</span>
+                            </div>
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-[#1E293B] leading-tight">
+                                التقرير الشهري لإدارة التدريب والتطوير
+                            </h1>
+                            <p id="header-subtitle" class="text-sm text-gray-500 font-medium mt-0.5">
+                                ديسمبر 2026 — مقدّم إلى مدير الموارد البشرية
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- شريط الأزرار الرئيسي -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btn-add-task" onclick="openTaskModal()"
+                            class="flex items-center gap-1.5 bg-[#1E293B] hover:bg-[#0F172A] text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                            + إضافة مهمة
+                        </button>
+                        <button type="button" id="btn-print-pdf" onclick="openPrintPreview()"
+                            class="flex items-center gap-1.5 bg-[#F9D876] hover:bg-[#E0A82E] text-[#1E293B] text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            تحميل PDF للطباعة
+                        </button>
+                        <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)">
+                        <button type="button" onclick="triggerExcelImport()"
+                            class="flex items-center gap-1.5 bg-white hover:bg-gray-50 text-[#33373B] border border-gray-300 text-sm font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4 text-[#16A34A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            استيراد Excel/CSV
+                        </button>
+                        <button type="button" onclick="exportToCSV()"
+                            class="flex items-center gap-1.5 bg-white hover:bg-emerald-50 text-[#16A34A] border border-emerald-200 text-sm font-bold px-3.5 py-2.5 rounded-xl transition-all active:scale-95 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            تصدير CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- تنبيه البيانات التجريبية -->
+                <div id="sample-banner" class="mt-4 bg-[#FDF6E3] border border-[#F9D876] rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-[#6B5000]">
+                        <svg class="w-4 h-4 text-[#D49B24] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>المهام المعروضة أمثلة توضيحية وليست بيانات فعلية.</span>
+                    </div>
+                    <button type="button" onclick="clearSampleData()"
+                        class="bg-white hover:bg-rose-50 text-[#1E293B] hover:text-[#DC2626] border border-gray-200 hover:border-rose-200 text-xs font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap self-end sm:self-auto cursor-pointer">
+                        حذف الأمثلة والبدء
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. شريط الفلاتر والبحث -->
+        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 sm:p-5">
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                <!-- اختيار الشهر -->
+                <div class="col-span-2 sm:col-span-1 lg:col-span-1">
+                    <label for="filter-month" class="block text-xs font-bold text-gray-500 mb-1">الشهر</label>
+                    <select id="filter-month" onchange="onMonthChange(this.value)"
+                        class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                    </select>
+                </div>
+                <!-- زر إضافة شهر جديد -->
+                <div class="col-span-2 sm:col-span-1 lg:col-span-1">
+                    <button type="button" onclick="openMonthModal()"
+                        class="w-full flex items-center justify-center gap-1.5 bg-[#FDF6E3] hover:bg-[#F9D876] text-[#8A6508] border border-[#F9D876] text-sm font-bold px-3 py-2 rounded-xl transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        + شهر جديد
+                    </button>
+                </div>
+                <!-- حالة الإنجاز -->
+                <div>
+                    <label for="filter-status" class="block text-xs font-bold text-gray-500 mb-1">حالة الإنجاز</label>
+                    <select id="filter-status" onchange="renderAll()"
+                        class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                        <option value="الكل">كل الحالات</option>
+                        <option value="تم الإنجاز">تم الإنجاز</option>
+                        <option value="قيد التنفيذ">قيد التنفيذ</option>
+                        <option value="لم تبدأ">لم تبدأ</option>
+                        <option value="متأخرة">متأخرة</option>
+                    </select>
+                </div>
+                <!-- المنفّذ -->
+                <div>
+                    <label for="filter-assignee" class="block text-xs font-bold text-gray-500 mb-1">المنفّذ</label>
+                    <select id="filter-assignee" onchange="renderAll()"
+                        class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                        <option value="الكل">كل المنفّذين</option>
+                        <option value="رهام">رهام</option>
+                        <option value="نوره">نوره</option>
+                        <option value="رهام ونوره">رهام ونوره</option>
+                    </select>
+                </div>
+                <!-- الأولوية -->
+                <div>
+                    <label for="filter-priority" class="block text-xs font-bold text-gray-500 mb-1">الأولوية</label>
+                    <select id="filter-priority" onchange="renderAll()"
+                        class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                        <option value="الكل">كل الأولويات</option>
+                        <option value="عالية">عالية</option>
+                        <option value="متوسطة">متوسطة</option>
+                        <option value="منخفضة">منخفضة</option>
+                    </select>
+                </div>
+                <!-- بحث -->
+                <div class="col-span-2 lg:col-span-1">
+                    <label for="filter-search" class="block text-xs font-bold text-gray-500 mb-1">بحث</label>
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" id="filter-search" oninput="renderAll()" placeholder="بحث في المهام..."
+                            class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl pr-9 pl-3 py-2 text-sm text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. شريط مؤشرات الأداء الذهبي (KPIs) -->
+        <section>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 md:gap-0 md:bg-[#F9D876] md:rounded-2xl md:p-4 md:shadow-sm md:divide-x md:divide-x-reverse md:divide-[#E0A82E]/50">
+                <div class="bg-white md:bg-transparent rounded-2xl md:rounded-none p-4 md:p-2 border border-gray-200/80 md:border-none shadow-sm md:shadow-none text-center">
+                    <div id="kpi-rate" class="text-2xl sm:text-3xl font-extrabold text-[#1E293B]">40%</div>
+                    <div class="text-xs font-bold text-gray-600 md:text-[#33373B] mt-1">نسبة الإنجاز</div>
+                </div>
+                <div class="bg-white md:bg-transparent rounded-2xl md:rounded-none p-4 md:p-2 border border-gray-200/80 md:border-none shadow-sm md:shadow-none text-center">
+                    <div id="kpi-completed-ratio" class="text-2xl sm:text-3xl font-extrabold text-[#16A34A] md:text-[#1E293B]">2 / 5</div>
+                    <div class="text-xs font-bold text-gray-600 md:text-[#33373B] mt-1">مكتملة من الإجمالي</div>
+                </div>
+                <div class="bg-white md:bg-transparent rounded-2xl md:rounded-none p-4 md:p-2 border border-gray-200/80 md:border-none shadow-sm md:shadow-none text-center">
+                    <div id="kpi-incomplete" class="text-2xl sm:text-3xl font-extrabold text-[#D97706] md:text-[#1E293B]">3</div>
+                    <div class="text-xs font-bold text-gray-600 md:text-[#33373B] mt-1">غير مكتملة</div>
+                </div>
+                <div class="bg-white md:bg-transparent rounded-2xl md:rounded-none p-4 md:p-2 border border-gray-200/80 md:border-none shadow-sm md:shadow-none text-center">
+                    <div id="kpi-late" class="text-2xl sm:text-3xl font-extrabold text-[#DC2626] md:text-[#1E293B]">1</div>
+                    <div class="text-xs font-bold text-gray-600 md:text-[#33373B] mt-1">متأخرة</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-white md:bg-transparent rounded-2xl md:rounded-none p-4 md:p-2 border border-gray-200/80 md:border-none shadow-sm md:shadow-none text-center">
+                    <div id="kpi-carried" class="text-2xl sm:text-3xl font-extrabold text-[#1E293B]">1</div>
+                    <div class="text-xs font-bold text-gray-600 md:text-[#33373B] mt-1">مرحلة مفتوحة</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. القسم الأول: مهام الشهر -->
+        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#1E293B] flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-[#E0A82E] rounded-full inline-block"></span>
+                    مهام الشهر
+                </h2>
+                <span id="current-tasks-count" class="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">0 مهام</span>
+            </div>
+
+            <!-- جدول سطح المكتب -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-[#33373B] text-xs font-extrabold text-[#1E293B] bg-[#F8FAFC]">
+                            <th class="py-3 px-4 w-[26%]">المهمة</th>
+                            <th class="py-3 px-2 text-center w-[12%]">المنفّذ</th>
+                            <th class="py-3 px-2 text-center w-[13%]">المستفيد</th>
+                            <th class="py-3 px-2 text-center w-[8%]">الأولوية</th>
+                            <th class="py-3 px-2 text-center w-[11%]">الموعد المستهدف</th>
+                            <th class="py-3 px-2 text-center w-[13%]">الحالة</th>
+                            <th class="py-3 px-3 w-[11%]">ملاحظات</th>
+                            <th class="py-3 px-2 text-center w-[6%]">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="current-tasks-tbody" class="divide-y divide-gray-200/80 text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- بطاقات الجوال -->
+            <div id="current-tasks-cards" class="md:hidden p-3 space-y-3 bg-[#F8FAFC]/60"></div>
+
+            <!-- حالة فارغة -->
+            <div id="current-empty" class="hidden py-10 text-center text-sm font-semibold text-gray-400">
+                لا توجد مهام للشهر الحالي مطابقة للفلاتر المحددة.
+            </div>
+        </section>
+
+        <!-- 5. القسم الثاني: مهام مرحلة من أشهر سابقة -->
+        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#1E293B] flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-[#DC2626] rounded-full inline-block"></span>
+                    مهام مرحلة من أشهر سابقة
+                </h2>
+                <span id="carried-tasks-count" class="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">0 مهام</span>
+            </div>
+
+            <!-- جدول سطح المكتب -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-right border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-[#33373B] text-xs font-extrabold text-[#1E293B] bg-[#F8FAFC]">
+                            <th class="py-3 px-4 w-[26%]">المهمة</th>
+                            <th class="py-3 px-2 text-center w-[12%]">المنفّذ</th>
+                            <th class="py-3 px-2 text-center w-[13%]">المستفيد</th>
+                            <th class="py-3 px-2 text-center w-[8%]">الأولوية</th>
+                            <th class="py-3 px-2 text-center w-[11%]">الموعد المستهدف</th>
+                            <th class="py-3 px-2 text-center w-[13%]">الحالة</th>
+                            <th class="py-3 px-3 w-[11%]">ملاحظات</th>
+                            <th class="py-3 px-2 text-center w-[6%]">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carried-tasks-tbody" class="divide-y divide-gray-200/80 text-sm"></tbody>
+                </table>
+            </div>
+
+            <!-- بطاقات الجوال -->
+            <div id="carried-tasks-cards" class="md:hidden p-3 space-y-3 bg-[#F8FAFC]/60"></div>
+
+            <!-- حالة فارغة -->
+            <div id="carried-empty" class="hidden py-8 text-center text-sm font-semibold text-gray-400">
+                لا توجد مهام مرحلة مفتوحة لهذا الشهر.
+            </div>
+        </section>
+
+        <!-- 6. بطاقتا التحليلات: الإنجاز حسب المنفّذ + نسبة الإنجاز شهريًا -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#1E293B] mb-5 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-[#E0A82E] rounded-full inline-block"></span>
+                    الإنجاز حسب المنفّذ
+                </h2>
+                <div id="assignee-progress-list" class="space-y-4"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6">
+                <h2 class="text-base sm:text-lg font-extrabold text-[#1E293B] mb-5 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-[#3B4CCA] rounded-full inline-block"></span>
+                    نسبة الإنجاز شهريًا
+                </h2>
+                <div id="monthly-progress-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- 7. ملخص وملاحظات الشهر والتواقيع -->
+        <section class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 class="text-base sm:text-lg font-extrabold text-[#1E293B] flex items-center gap-2 border-b border-gray-100 pb-3">
+                <span class="w-1.5 h-6 bg-[#E0A82E] rounded-full inline-block"></span>
+                ملخص وملاحظات الشهر
+            </h2>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="admin-achievements" class="block text-sm font-extrabold text-[#1E293B] mb-1">أبرز ما تحقق</label>
+                    <textarea id="admin-achievements" rows="2" oninput="saveMeta()"
+                        placeholder="أبرز الإنجازات والمبادرات التدريبية المنفّذة خلال الشهر..."
+                        class="w-full p-3 text-sm bg-[#F8FAFC] border border-gray-200 rounded-xl text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] leading-relaxed"></textarea>
+                </div>
+
+                <div>
+                    <label for="admin-challenges" class="block text-sm font-extrabold text-[#1E293B] mb-1">التحديات والدعم المطلوب</label>
+                    <textarea id="admin-challenges" rows="2" oninput="saveMeta()"
+                        placeholder="العقبات التي واجهت خطة التدريب والدعم المطلوب من الإدارات الأخرى..."
+                        class="w-full p-3 text-sm bg-[#F8FAFC] border border-gray-200 rounded-xl text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] leading-relaxed"></textarea>
+                </div>
+
+                <div>
+                    <label for="admin-recommendations" class="block text-sm font-extrabold text-[#1E293B] mb-1">التوصيات والخطوات القادمة للشهر القادم</label>
+                    <textarea id="admin-recommendations" rows="2" oninput="saveMeta()"
+                        placeholder="الإجراءات المقترحة وخطة العمل للشهر القادم..."
+                        class="w-full p-3 text-sm bg-[#F8FAFC] border border-gray-200 rounded-xl text-[#33373B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] leading-relaxed"></textarea>
+                </div>
+            </div>
+
+            <!-- قسم التوقيع والاعتماد -->
+            <div class="pt-5 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-8 text-center">
+                <div>
+                    <p class="text-sm font-extrabold text-[#1E293B] mb-8">إعداد: إدارة التدريب والتطوير</p>
+                    <div class="w-48 mx-auto border-b border-dashed border-gray-400"></div>
+                </div>
+                <div>
+                    <p class="text-sm font-extrabold text-[#1E293B] mb-8">مراجعة واعتماد: مدير الموارد البشرية</p>
+                    <div class="w-48 mx-auto border-b border-dashed border-gray-400"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- تذييل الصفحة -->
+        <footer class="text-center text-xs text-gray-500 pt-1">
+            جميع البيانات والتعديلات تُحفظ تلقائياً في متصفحك لكل شهر على حدة • شركة التيسير (TAYSEER)
+            <button type="button" onclick="resetToDefaults()" class="underline hover:text-[#D49B24] font-semibold mr-2 cursor-pointer">
+                استعادة البيانات الافتراضية
+            </button>
+        </footer>
+    </div>
+
+    <!-- نافذة منبثقة: إضافة / تعديل مهمة (z-index عالي جداً) -->
+    <div id="task-modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" style="z-index: 9999;">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[92vh] overflow-y-auto">
+            <div class="bg-[#F8FAFC] px-5 py-4 border-b border-gray-100 flex justify-between items-center sticky top-0 z-10">
+                <h3 id="task-modal-title" class="text-base font-extrabold text-[#1E293B]">إضافة مهمة جديدة</h3>
+                <button type="button" onclick="closeTaskModal()" class="text-gray-400 hover:text-gray-700 p-1.5 rounded-lg cursor-pointer" aria-label="إغلاق">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="task-form" class="p-5 space-y-4">
+                <input type="hidden" id="task-id">
+                <div>
+                    <label for="task-section" class="block text-xs font-bold text-[#1E293B] mb-1">القسم <span class="text-[#DC2626]">*</span></label>
+                    <select id="task-section" required class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl bg-[#F8FAFC] font-semibold focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                        <option value="current">مهام الشهر</option>
+                        <option value="carried">مهام مرحلة من أشهر سابقة</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="task-title" class="block text-xs font-bold text-[#1E293B] mb-1">عنوان المهمة <span class="text-[#DC2626]">*</span></label>
+                    <input type="text" id="task-title" required placeholder="مثال: إعداد خطة الاحتياج التدريبي"
+                        class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                </div>
+                <div>
+                    <label for="task-desc" class="block text-xs font-bold text-[#1E293B] mb-1">وصف مختصر للمهمة</label>
+                    <textarea id="task-desc" rows="2" placeholder="تفاصيل التنفيذ أو المخرجات المتوقعة..."
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="task-assignee" class="block text-xs font-bold text-[#1E293B] mb-1">المنفّذ <span class="text-[#DC2626]">*</span></label>
+                        <select id="task-assignee" required class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                            <option value="رهام">رهام</option>
+                            <option value="نوره">نوره</option>
+                            <option value="رهام ونوره">رهام ونوره</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="task-priority" class="block text-xs font-bold text-[#1E293B] mb-1">الأولوية <span class="text-[#DC2626]">*</span></label>
+                        <select id="task-priority" required class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                            <option value="عالية">عالية</option>
+                            <option value="متوسطة" selected>متوسطة</option>
+                            <option value="منخفضة">منخفضة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="task-beneficiary" class="block text-xs font-bold text-[#1E293B] mb-1">المستفيد <span class="text-[#DC2626]">*</span></label>
+                        <input type="text" id="task-beneficiary" required placeholder="مثال: رؤساء الأقسام"
+                            class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                    </div>
+                    <div>
+                        <label for="task-due-date" class="block text-xs font-bold text-[#1E293B] mb-1">الموعد المستهدف <span class="text-[#DC2626]">*</span></label>
+                        <input type="date" id="task-due-date" required
+                            class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                    <div>
+                        <label for="task-status" class="block text-xs font-bold text-[#1E293B] mb-1">الحالة <span class="text-[#DC2626]">*</span></label>
+                        <select id="task-status" required class="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]">
+                            <option value="تم الإنجاز">تم الإنجاز</option>
+                            <option value="قيد التنفيذ" selected>قيد التنفيذ</option>
+                            <option value="لم تبدأ">لم تبدأ</option>
+                        </select>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-[#DC2626] bg-rose-50 border border-rose-200 rounded-xl px-3 py-2.5 cursor-pointer">
+                        <input type="checkbox" id="task-is-late" class="rounded text-rose-600 focus:ring-rose-500">
+                        تحديد المهمة كـ «متأخرة»
+                    </label>
+                </div>
+                <div>
+                    <label for="task-notes" class="block text-xs font-bold text-[#1E293B] mb-1">ملاحظات</label>
+                    <textarea id="task-notes" rows="2" placeholder="أي ملاحظات أو مستجدات..."
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#E0A82E]"></textarea>
+                </div>
+                <div class="pt-3 flex justify-between items-center gap-2 border-t border-gray-100">
+                    <button type="button" id="delete-task-btn" onclick="deleteEditingTask()"
+                        class="hidden px-3.5 py-2 text-xs font-bold text-[#DC2626] bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors cursor-pointer">
+                        حذف المهمة
+                    </button>
+                    <div class="flex gap-2 mr-auto">
+                        <button type="button" onclick="closeTaskModal()"
+                            class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors cursor-pointer">
+                            إلغاء
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2 text-sm font-bold text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-xl shadow-sm transition-colors cursor-pointer">
+                            حفظ المهمة
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة: إضافة شهر جديد (قوائم منسدلة فقط للشهر والسنة) -->
+    <div id="month-modal" class="fixed inset-0 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4" style="z-index: 9999;">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div class="bg-[#F8FAFC] px-5 py-4 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="text-base font-extrabold text-[#1E293B]">إضافة شهر جديد</h3>
+                <button type="button" onclick="closeMonthModal()" class="text-gray-400 hover:text-gray-700 p-1 rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="month-form" class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="new-month-select" class="block text-xs font-bold text-[#1E293B] mb-1">الشهر <span class="text-[#DC2626]">*</span></label>
+                        <select id="new-month-select" required
+                            class="w-full px-3 py-2.5 text-sm font-bold border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                            <option value="يناير">يناير</option>
+                            <option value="فبراير">فبراير</option>
+                            <option value="مارس">مارس</option>
+                            <option value="أبريل">أبريل</option>
+                            <option value="مايو">مايو</option>
+                            <option value="يونيو">يونيو</option>
+                            <option value="يوليو">يوليو</option>
+                            <option value="أغسطس">أغسطس</option>
+                            <option value="سبتمبر">سبتمبر</option>
+                            <option value="أكتوبر">أكتوبر</option>
+                            <option value="نوفمبر">نوفمبر</option>
+                            <option value="ديسمبر">ديسمبر</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="new-year-select" class="block text-xs font-bold text-[#1E293B] mb-1">السنة <span class="text-[#DC2626]">*</span></label>
+                        <select id="new-year-select" required
+                            class="w-full px-3 py-2.5 text-sm font-bold border border-gray-200 rounded-xl bg-[#F8FAFC] text-[#1E293B] focus:outline-none focus:ring-2 focus:ring-[#E0A82E] cursor-pointer">
+                            <option value="2025">2025</option>
+                            <option value="2026">2026</option>
+                            <option value="2027" selected>2027</option>
+                            <option value="2028">2028</option>
+                            <option value="2029">2029</option>
+                            <option value="2030">2030</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeMonthModal()"
+                        class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl cursor-pointer">
+                        إلغاء
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 text-sm font-bold text-white bg-[#1E293B] hover:bg-[#0F172A] rounded-xl cursor-pointer">
+                        إضافة وفتح الشهر
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- معاينة التقرير للطباعة / PDF (تعمل حتى داخل المعاينات المقيدة) -->
+    <div id="print-preview-overlay" class="fixed inset-0 hidden bg-slate-900/75 backdrop-blur-sm overflow-y-auto p-3 sm:p-6" style="z-index: 9998;">
+        <div class="max-w-[210mm] mx-auto space-y-3">
+            <!-- شريط أدوات المعاينة (يُخفى عند الطباعة الفعلية) -->
+            <div class="no-print bg-white rounded-2xl shadow-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-[#1E293B]">معاينة التقرير للطباعة / PDF</h3>
+                    <p class="text-xs text-gray-600 mt-1">
+                        في حال لم تفتح نافذة الطباعة تلقائياً داخل المعاينة، يمكنك حفظ الصفحة من القائمة (مشاركة ← حفظ كـ PDF أو طباعة) أو التقاط شاشة للتقرير الكامل.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button type="button" onclick="triggerActualPrint()"
+                        class="flex items-center gap-1.5 bg-[#F9D876] hover:bg-[#E0A82E] text-[#1E293B] text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-xl shadow-sm cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        اطبع / احفظ كـ PDF الآن
+                    </button>
+                    <button type="button" onclick="closePrintPreview()"
+                        class="bg-gray-100 hover:bg-gray-200 text-[#1E293B] text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                        إغلاق المعاينة
+                    </button>
+                </div>
+            </div>
+
+            <!-- ورقة التقرير A4 -->
+            <div id="print-a4-sheet" class="bg-white rounded-xl shadow-2xl p-5 sm:p-8 text-[#33373B]">
+                <!-- يتم ملؤها ديناميكياً عبر renderPrintSheet() -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'tayseer_training_report_stable_v1';
+
+            var DEFAULT_DATA = {
+                currentMonth: 'ديسمبر 2026',
+                isSample: true,
+                months: {
+                    'نوفمبر 2026': {
+                        achievements: 'تنفيذ جلسة تطوير مهارات التواصل وإغلاق استبيانات تقييم التدريب للربع الثالث.',
+                        challenges: 'ضيق وقت بعض الإدارات في تسليم ترشيحات البرامج.',
+                        recommendations: 'ترحيل استكمال سجل المدربين المعتمدين إلى شهر ديسمبر.',
+                        tasks: [
+                            {
+                                id: 101,
+                                section: 'current',
+                                title: 'إغلاق استبيانات قياس أثر التدريب للربع الثالث',
+                                desc: 'تحليل نتائج الرضا وإرسال التقرير لإدارة الموارد البشرية.',
+                                assignee: 'رهام',
+                                beneficiary: 'إدارة الموارد البشرية',
+                                priority: 'متوسطة',
+                                dueDate: '2026-11-12',
+                                status: 'تم الإنجاز',
+                                isLate: false,
+                                notes: 'بلغت نسبة الرضا 4.6 من 5.'
+                            },
+                            {
+                                id: 102,
+                                section: 'current',
+                                title: 'ورشة مهارات التواصل الفعّال',
+                                desc: 'جلسة تدريبية حضورية لفرق خدمة العملاء.',
+                                assignee: 'نوره',
+                                beneficiary: 'موظفو خدمة العملاء',
+                                priority: 'عالية',
+                                dueDate: '2026-11-20',
+                                status: 'تم الإنجاز',
+                                isLate: false,
+                                notes: 'تم تسليم الشهادات للمشاركين.'
+                            },
+                            {
+                                id: 103,
+                                section: 'current',
+                                title: 'تحديث سجل المدربين المعتمدين',
+                                desc: 'مراجعة بيانات المدربين وعقودهم.',
+                                assignee: 'رهام',
+                                beneficiary: 'إدارة التدريب والتطوير',
+                                priority: 'منخفضة',
+                                dueDate: '2026-11-29',
+                                status: 'قيد التنفيذ',
+                                isLate: true,
+                                notes: 'ينقص عقدان.'
+                            }
+                        ]
+                    },
+                    'ديسمبر 2026': {
+                        achievements: 'اعتماد خطة الاحتياج التدريبي للربع الأول 2027، وتنفيذ ورشة مهارات خدمة العملاء بنجاح.',
+                        challenges: 'بانتظار النسخة النهائية من السياسات لتحديث حقيبة تهيئة الموظف الجديد، ونقص عقدين في سجل المدربين.',
+                        recommendations: 'متابعة استكمال برنامج القيادة للمشرفين الجدد، وإغلاق المهام المرحلة في الأسبوع الأول من يناير.',
+                        tasks: [
+                            {
+                                id: 1,
+                                section: 'current',
+                                title: 'إعداد خطة الاحتياج التدريبي للربع الأول',
+                                desc: 'حصر احتياجات الأقسام وترتيبها حسب الأولوية في خطة معتمدة.',
+                                assignee: 'رهام',
+                                beneficiary: 'رؤساء الأقسام',
+                                priority: 'عالية',
+                                dueDate: '2026-12-10',
+                                status: 'تم الإنجاز',
+                                isLate: false,
+                                notes: 'اعتُمدت بعد مراجعة رؤساء الأقسام.'
+                            },
+                            {
+                                id: 2,
+                                section: 'current',
+                                title: 'ورشة مهارات خدمة العملاء',
+                                desc: 'ورشة حضورية ليوم واحد مع قياس قبلي وبعدي.',
+                                assignee: 'نوره',
+                                beneficiary: 'موظفو خدمة العملاء',
+                                priority: 'متوسطة',
+                                dueDate: '2026-12-15',
+                                status: 'تم الإنجاز',
+                                isLate: false,
+                                notes: 'أُجّلت يومين لعدم توفر القاعة.'
+                            },
+                            {
+                                id: 3,
+                                section: 'current',
+                                title: 'تحديث حقيبة تهيئة الموظف الجديد',
+                                desc: 'مراجعة المحتوى وإضافة سياسة العمل المرن.',
+                                assignee: 'رهام ونوره',
+                                beneficiary: 'الموظفون الجدد',
+                                priority: 'عالية',
+                                dueDate: '2026-12-17',
+                                status: 'قيد التنفيذ',
+                                isLate: true,
+                                notes: 'بانتظار النسخة النهائية من السياسات.'
+                            },
+                            {
+                                id: 4,
+                                section: 'current',
+                                title: 'تحليل نتائج تقييم الدورات',
+                                desc: 'تلخيص رضا المتدربين والتوصيات لدورات الربع الرابع.',
+                                assignee: 'نوره',
+                                beneficiary: 'إدارة الموارد البشرية',
+                                priority: 'متوسطة',
+                                dueDate: '2026-12-27',
+                                status: 'قيد التنفيذ',
+                                isLate: false,
+                                notes: ''
+                            },
+                            {
+                                id: 5,
+                                section: 'current',
+                                title: 'برنامج القيادة للمشرفين الجدد',
+                                desc: 'التنسيق مع الجهة المقدمة وتأكيد قائمة المرشحين.',
+                                assignee: 'رهام',
+                                beneficiary: 'المشرفون الجدد',
+                                priority: 'عالية',
+                                dueDate: '2026-12-30',
+                                status: 'لم تبدأ',
+                                isLate: false,
+                                notes: ''
+                            },
+                            {
+                                id: 6,
+                                section: 'carried',
+                                title: 'تحديث سجل المدربين المعتمدين',
+                                desc: 'مراجعة بيانات المدربين وعقودهم.',
+                                assignee: 'رهام',
+                                beneficiary: 'إدارة التدريب والتطوير',
+                                priority: 'منخفضة',
+                                dueDate: '2026-11-29',
+                                status: 'قيد التنفيذ',
+                                isLate: true,
+                                notes: 'ينقص عقدان.'
+                            }
+                        ]
+                    },
+                    'يناير 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'فبراير 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'مارس 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'أبريل 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'مايو 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'يونيو 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'يوليو 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'أغسطس 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'سبتمبر 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'أكتوبر 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'نوفمبر 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] },
+                    'ديسمبر 2027': { achievements: '', challenges: '', recommendations: '', tasks: [] }
+                }
+            };
+
+            var state = null;
+
+            function cloneObj(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            function escapeHtml(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function showToast(msg, type) {
+                var container = document.getElementById('toast-container');
+                if (!container) return;
+                var el = document.createElement('div');
+                var bg = type === 'error' ? 'bg-[#DC2626]' : type === 'info' ? 'bg-[#1E293B]' : 'bg-[#16A34A]';
+                el.className = bg + ' text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 opacity-0 translate-y-2';
+                el.textContent = msg;
+                container.appendChild(el);
+                requestAnimationFrame(function () {
+                    el.classList.remove('opacity-0', 'translate-y-2');
+                });
+                setTimeout(function () {
+                    el.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(function () {
+                        if (el.parentNode) el.parentNode.removeChild(el);
+                    }, 300);
+                }, 2600);
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // يعمل التطبيق بدون توقف حتى لو كان localStorage مقيداً
+                }
+            }
+
+            function loadState() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    state = raw ? JSON.parse(raw) : cloneObj(DEFAULT_DATA);
+                } catch (e) {
+                    state = cloneObj(DEFAULT_DATA);
+                }
+                if (!state || !state.months || Object.keys(state.months).length === 0) {
+                    state = cloneObj(DEFAULT_DATA);
+                }
+                if (!state.months[state.currentMonth]) {
+                    state.currentMonth = Object.keys(state.months)[0];
+                }
+            }
+
+            function getCurrentMonthObj() {
+                if (!state.months[state.currentMonth]) {
+                    state.months[state.currentMonth] = { achievements: '', challenges: '', recommendations: '', tasks: [] };
+                }
+                if (!Array.isArray(state.months[state.currentMonth].tasks)) {
+                    state.months[state.currentMonth].tasks = [];
+                }
+                return state.months[state.currentMonth];
+            }
+
+            function formatDateDisplay(iso) {
+                if (!iso) return '—';
+                var parts = String(iso).split('-');
+                if (parts.length === 3) return parts[2] + '/' + parts[1] + '/' + parts[0];
+                return iso;
+            }
+
+            function getPriorityClass(priority) {
+                if (priority === 'عالية') return 'text-[#DC2626] font-extrabold';
+                if (priority === 'متوسطة') return 'text-[#D97706] font-bold';
+                return 'text-slate-600 font-semibold';
+            }
+
+            function getStatusSelectClass(status, isLate) {
+                if (status === 'تم الإنجاز') return 'border-[#16A34A] text-[#16A34A] bg-emerald-50/60';
+                if (isLate) return 'border-[#DC2626] text-[#DC2626] bg-rose-50/60';
+                if (status === 'قيد التنفيذ') return 'border-[#D97706] text-[#B45309] bg-[#FDF6E3]';
+                return 'border-gray-300 text-gray-600 bg-gray-50';
+            }
+
+            function populateMonthSelect() {
+                var sel = document.getElementById('filter-month');
+                if (!sel) return;
+                var keys = Object.keys(state.months);
+                sel.innerHTML = keys.map(function (m) {
+                    var selected = m === state.currentMonth ? ' selected' : '';
+                    return '<option value="' + escapeHtml(m) + '"' + selected + '>' + escapeHtml(m) + '</option>';
+                }).join('');
+            }
+
+            function syncHeaderAndMeta() {
+                var sub = document.getElementById('header-subtitle');
+                if (sub) sub.textContent = state.currentMonth + ' — مقدّم إلى مدير الموارد البشرية';
+
+                var mObj = getCurrentMonthObj();
+                var ach = document.getElementById('admin-achievements');
+                var ch = document.getElementById('admin-challenges');
+                var rec = document.getElementById('admin-recommendations');
+                if (ach) ach.value = mObj.achievements || '';
+                if (ch) ch.value = mObj.challenges || '';
+                if (rec) rec.value = mObj.recommendations || '';
+
+                var banner = document.getElementById('sample-banner');
+                if (banner) {
+                    if (state.isSample) banner.classList.remove('hidden');
+                    else banner.classList.add('hidden');
+                }
+            }
+
+            function filterTasks(list) {
+                var statusF = document.getElementById('filter-status').value;
+                var assigneeF = document.getElementById('filter-assignee').value;
+                var priorityF = document.getElementById('filter-priority').value;
+                var searchF = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+
+                return list.filter(function (t) {
+                    var matchStatus =
+                        statusF === 'الكل' ||
+                        (statusF === 'متأخرة' ? (!!t.isLate && t.status !== 'تم الإنجاز') : t.status === statusF);
+                    var matchAssignee = assigneeF === 'الكل' || t.assignee === assigneeF;
+                    var matchPriority = priorityF === 'الكل' || t.priority === priorityF;
+                    var matchSearch =
+                        !searchF ||
+                        (t.title || '').toLowerCase().indexOf(searchF) !== -1 ||
+                        (t.desc || '').toLowerCase().indexOf(searchF) !== -1 ||
+                        (t.beneficiary || '').toLowerCase().indexOf(searchF) !== -1 ||
+                        (t.notes || '').toLowerCase().indexOf(searchF) !== -1;
+                    return matchStatus && matchAssignee && matchPriority && matchSearch;
+                });
+            }
+
+            function updateKPIs(allTasks) {
+                var currentTasks = allTasks.filter(function (t) { return t.section !== 'carried'; });
+                var carriedTasks = allTasks.filter(function (t) { return t.section === 'carried'; });
+
+                var total = currentTasks.length;
+                var completed = currentTasks.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                var incomplete = total - completed;
+                var lateCurrent = currentTasks.filter(function (t) { return t.status !== 'تم الإنجاز' && !!t.isLate; }).length;
+                var carriedOpen = carriedTasks.filter(function (t) { return t.status !== 'تم الإنجاز'; }).length;
+                var rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                document.getElementById('kpi-rate').textContent = rate + '%';
+                document.getElementById('kpi-completed-ratio').textContent = completed + ' / ' + total;
+                document.getElementById('kpi-incomplete').textContent = incomplete;
+                document.getElementById('kpi-late').textContent = lateCurrent;
+                document.getElementById('kpi-carried').textContent = carriedOpen;
+            }
+
+            function buildTableRow(t) {
+                var descHtml = t.desc ? '<div class="text-xs text-gray-500 mt-0.5 leading-snug">' + escapeHtml(t.desc) + '</div>' : '';
+                var lateTag = (t.isLate && t.status !== 'تم الإنجاز')
+                    ? '<div class="text-[11px] font-bold text-[#DC2626] mt-0.5">متأخرة</div>'
+                    : '';
+
+                return '' +
+                    '<tr class="hover:bg-[#FDF6E3]/30 transition-colors">' +
+                        '<td class="py-3 px-4 align-top">' +
+                            '<div class="font-bold text-[#1E293B]">' + escapeHtml(t.title) + '</div>' +
+                            descHtml +
+                        '</td>' +
+                        '<td class="py-3 px-2 text-center align-top">' +
+                            '<select onchange="quickUpdateAssignee(' + t.id + ', this.value)" class="w-full text-xs font-bold text-[#33373B] bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[#E0A82E] cursor-pointer">' +
+                                '<option value="رهام"' + (t.assignee === 'رهام' ? ' selected' : '') + '>رهام</option>' +
+                                '<option value="نوره"' + (t.assignee === 'نوره' ? ' selected' : '') + '>نوره</option>' +
+                                '<option value="رهام ونوره"' + (t.assignee === 'رهام ونوره' ? ' selected' : '') + '>رهام ونوره</option>' +
+                            '</select>' +
+                        '</td>' +
+                        '<td class="py-3 px-2 text-center align-top text-xs font-semibold text-gray-700">' + escapeHtml(t.beneficiary || '—') + '</td>' +
+                        '<td class="py-3 px-2 text-center align-top text-xs ' + getPriorityClass(t.priority) + '">' + escapeHtml(t.priority) + '</td>' +
+                        '<td class="py-3 px-2 text-center align-top text-xs font-semibold text-gray-700 whitespace-nowrap" dir="ltr">' + formatDateDisplay(t.dueDate) + '</td>' +
+                        '<td class="py-3 px-2 text-center align-top">' +
+                            '<select onchange="quickUpdateStatus(' + t.id + ', this.value)" class="w-full text-xs font-bold border rounded-lg px-2 py-1 focus:outline-none cursor-pointer ' + getStatusSelectClass(t.status, t.isLate) + '">' +
+                                '<option value="تم الإنجاز"' + (t.status === 'تم الإنجاز' ? ' selected' : '') + '>تم الإنجاز</option>' +
+                                '<option value="قيد التنفيذ"' + (t.status === 'قيد التنفيذ' ? ' selected' : '') + '>قيد التنفيذ</option>' +
+                                '<option value="لم تبدأ"' + (t.status === 'لم تبدأ' ? ' selected' : '') + '>لم تبدأ</option>' +
+                            '</select>' +
+                            lateTag +
+                        '</td>' +
+                        '<td class="py-3 px-3 align-top text-xs text-gray-600 leading-snug">' + escapeHtml(t.notes || '') + '</td>' +
+                        '<td class="py-3 px-2 text-center align-top whitespace-nowrap">' +
+                            '<button type="button" onclick="editTask(' + t.id + ')" class="text-xs font-bold text-[#D49B24] hover:text-[#1E293B] ml-1.5 cursor-pointer">تعديل</button>' +
+                            '<button type="button" onclick="deleteTaskById(' + t.id + ')" class="text-xs font-bold text-[#DC2626] hover:text-rose-800 cursor-pointer">حذف</button>' +
+                        '</td>' +
+                    '</tr>';
+            }
+
+            function buildMobileCard(t) {
+                var descHtml = t.desc ? '<p class="text-xs text-gray-500 mt-1 leading-relaxed">' + escapeHtml(t.desc) + '</p>' : '';
+                var lateTag = (t.isLate && t.status !== 'تم الإنجاز')
+                    ? '<span class="text-[11px] font-bold text-[#DC2626] bg-rose-50 px-2 py-0.5 rounded-md">متأخرة عن موعدها</span>'
+                    : '';
+                var notesHtml = t.notes
+                    ? '<div class="pt-2 border-t border-gray-100 text-xs text-gray-600"><span class="font-bold text-gray-400 ml-1">ملاحظات:</span>' + escapeHtml(t.notes) + '</div>'
+                    : '';
+
+                return '' +
+                    '<div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-4 space-y-3">' +
+                        '<div class="flex items-start justify-between gap-2">' +
+                            '<div>' +
+                                '<h3 class="text-sm font-extrabold text-[#1E293B] leading-snug">' + escapeHtml(t.title) + '</h3>' +
+                                descHtml +
+                            '</div>' +
+                            '<div class="flex items-center gap-2 flex-shrink-0">' +
+                                '<button type="button" onclick="editTask(' + t.id + ')" class="text-xs font-bold text-[#D49B24] hover:text-[#1E293B] cursor-pointer">تعديل</button>' +
+                                '<button type="button" onclick="deleteTaskById(' + t.id + ')" class="text-xs font-bold text-[#DC2626] cursor-pointer">حذف</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-2 gap-2.5 text-xs">' +
+                            '<div>' +
+                                '<span class="block text-gray-400 font-semibold mb-1">المنفّذ</span>' +
+                                '<select onchange="quickUpdateAssignee(' + t.id + ', this.value)" class="w-full text-xs font-bold text-[#33373B] bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 cursor-pointer">' +
+                                    '<option value="رهام"' + (t.assignee === 'رهام' ? ' selected' : '') + '>رهام</option>' +
+                                    '<option value="نوره"' + (t.assignee === 'نوره' ? ' selected' : '') + '>نوره</option>' +
+                                    '<option value="رهام ونوره"' + (t.assignee === 'رهام ونوره' ? ' selected' : '') + '>رهام ونوره</option>' +
+                                '</select>' +
+                            '</div>' +
+                            '<div>' +
+                                '<span class="block text-gray-400 font-semibold mb-1">المستفيد</span>' +
+                                '<span class="font-bold text-[#33373B] block py-1.5">' + escapeHtml(t.beneficiary || '—') + '</span>' +
+                            '</div>' +
+                            '<div>' +
+                                '<span class="block text-gray-400 font-semibold mb-0.5">الأولوية</span>' +
+                                '<span class="' + getPriorityClass(t.priority) + '">' + escapeHtml(t.priority) + '</span>' +
+                            '</div>' +
+                            '<div>' +
+                                '<span class="block text-gray-400 font-semibold mb-0.5">الموعد المستهدف</span>' +
+                                '<span class="font-bold text-gray-700" dir="ltr">' + formatDateDisplay(t.dueDate) + '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="space-y-1.5">' +
+                            '<label class="block text-[11px] font-semibold text-gray-400">الحالة</label>' +
+                            '<select onchange="quickUpdateStatus(' + t.id + ', this.value)" class="w-full text-xs font-bold border-2 rounded-xl px-3 py-2 cursor-pointer ' + getStatusSelectClass(t.status, t.isLate) + '">' +
+                                '<option value="تم الإنجاز"' + (t.status === 'تم الإنجاز' ? ' selected' : '') + '>تم الإنجاز</option>' +
+                                '<option value="قيد التنفيذ"' + (t.status === 'قيد التنفيذ' ? ' selected' : '') + '>قيد التنفيذ</option>' +
+                                '<option value="لم تبدأ"' + (t.status === 'لم تبدأ' ? ' selected' : '') + '>لم تبدأ</option>' +
+                            '</select>' +
+                            lateTag +
+                        '</div>' +
+                        notesHtml +
+                    '</div>';
+            }
+
+            function renderAssigneeProgress(allTasks) {
+                var container = document.getElementById('assignee-progress-list');
+                if (!container) return;
+                var currentTasks = allTasks.filter(function (t) { return t.section !== 'carried'; });
+                var people = ['رهام', 'نوره'];
+
+                container.innerHTML = people.map(function (name) {
+                    var assigned = currentTasks.filter(function (t) { return (t.assignee || '').indexOf(name) !== -1; });
+                    var total = assigned.length;
+                    var done = assigned.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                    return '' +
+                        '<div class="flex items-center gap-3">' +
+                            '<span class="w-12 text-sm font-bold text-[#1E293B] text-right flex-shrink-0">' + name + '</span>' +
+                            '<div class="flex-1 h-2.5 bg-[#E5E7EB] rounded-full overflow-hidden">' +
+                                '<div class="h-full bg-[#E0A82E] rounded-full transition-all duration-500" style="width:' + pct + '%;"></div>' +
+                            '</div>' +
+                            '<span class="w-14 text-xs font-bold text-[#33373B] text-left flex-shrink-0">' + done + ' من ' + total + '</span>' +
+                        '</div>';
+                }).join('');
+            }
+
+            function renderMonthlyProgress() {
+                var container = document.getElementById('monthly-progress-list');
+                if (!container) return;
+                var entries = Object.keys(state.months).map(function (mName) {
+                    return { name: mName, obj: state.months[mName] };
+                }).filter(function (entry) {
+                    var tasks = (entry.obj && entry.obj.tasks) ? entry.obj.tasks : [];
+                    var count = tasks.filter(function (t) { return t.section !== 'carried'; }).length;
+                    return count > 0 || entry.name === state.currentMonth;
+                });
+
+                if (entries.length === 0) {
+                    container.innerHTML = '<p class="text-xs text-gray-400 font-semibold">لا توجد بيانات شهرية لعرضها.</p>';
+                    return;
+                }
+
+                container.innerHTML = entries.map(function (entry) {
+                    var tasks = (entry.obj && entry.obj.tasks) ? entry.obj.tasks : [];
+                    var currentTasks = tasks.filter(function (t) { return t.section !== 'carried'; });
+                    var total = currentTasks.length;
+                    var done = currentTasks.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                    var isCurrent = entry.name === state.currentMonth;
+                    var barColor = isCurrent ? 'bg-[#3B4CCA]' : 'bg-[#E0A82E]';
+                    var textClass = isCurrent ? 'font-extrabold text-[#1E293B]' : 'font-semibold text-[#33373B]';
+                    return '' +
+                        '<div class="flex items-center gap-3">' +
+                            '<span class="w-24 text-xs sm:text-sm ' + textClass + ' text-right flex-shrink-0">' + escapeHtml(entry.name) + '</span>' +
+                            '<div class="flex-1 h-2.5 bg-[#E5E7EB] rounded-full overflow-hidden">' +
+                                '<div class="h-full ' + barColor + ' rounded-full transition-all duration-500" style="width:' + pct + '%;"></div>' +
+                            '</div>' +
+                            '<span class="w-10 text-xs ' + textClass + ' text-left flex-shrink-0" dir="ltr">' + pct + '%</span>' +
+                        '</div>';
+                }).join('');
+            }
+
+            function renderAll() {
+                var mObj = getCurrentMonthObj();
+                var allTasks = mObj.tasks || [];
+                updateKPIs(allTasks);
+                renderAssigneeProgress(allTasks);
+                renderMonthlyProgress();
+
+                var filtered = filterTasks(allTasks);
+                var currentList = filtered.filter(function (t) { return t.section !== 'carried'; });
+                var carriedList = filtered.filter(function (t) { return t.section === 'carried'; });
+
+                document.getElementById('current-tasks-count').textContent = currentList.length + ' مهام';
+                document.getElementById('current-tasks-tbody').innerHTML = currentList.map(buildTableRow).join('');
+                document.getElementById('current-tasks-cards').innerHTML = currentList.map(buildMobileCard).join('');
+                document.getElementById('current-empty').classList.toggle('hidden', currentList.length > 0);
+
+                document.getElementById('carried-tasks-count').textContent = carriedList.length + ' مهام';
+                document.getElementById('carried-tasks-tbody').innerHTML = carriedList.map(buildTableRow).join('');
+                document.getElementById('carried-tasks-cards').innerHTML = carriedList.map(buildMobileCard).join('');
+                document.getElementById('carried-empty').classList.toggle('hidden', carriedList.length > 0);
+            }
+
+            function renderPrintSheet() {
+                var sheet = document.getElementById('print-a4-sheet');
+                if (!sheet) return;
+                var mObj = getCurrentMonthObj();
+                var allTasks = mObj.tasks || [];
+                var currentTasks = allTasks.filter(function (t) { return t.section !== 'carried'; });
+                var carriedTasks = allTasks.filter(function (t) { return t.section === 'carried'; });
+
+                var total = currentTasks.length;
+                var completed = currentTasks.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                var incomplete = total - completed;
+                var late = currentTasks.filter(function (t) { return t.status !== 'تم الإنجاز' && !!t.isLate; }).length;
+                var carriedOpen = carriedTasks.filter(function (t) { return t.status !== 'تم الإنجاز'; }).length;
+                var rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                function makePrintRows(list) {
+                    if (list.length === 0) {
+                        return '<tr><td colspan="7" style="text-align:center; padding:12px; color:#94a3b8; border-bottom:1px solid #d5d9e0;">لا توجد مهام مسجلة</td></tr>';
+                    }
+                    return list.map(function (t) {
+                        var statusHtml = t.status === 'تم الإنجاز'
+                            ? '<span style="color:#16A34A; font-weight:700;">تم الإنجاز</span>'
+                            : t.status === 'لم تبدأ'
+                                ? '<span style="color:#64748b; font-weight:700;">لم تبدأ</span>'
+                                : '<span style="color:#1E293B; font-weight:700;">قيد التنفيذ</span>' + (t.isLate ? '<div style="color:#DC2626; font-weight:700; font-size:10px;">متأخرة</div>' : '');
+                        return '' +
+                            '<tr>' +
+                                '<td style="padding:8px 6px; border-bottom:1px solid #d5d9e0; vertical-align:top;">' +
+                                    '<div style="font-weight:700; color:#1E293B;">' + escapeHtml(t.title) + '</div>' +
+                                    (t.desc ? '<div style="font-size:10px; color:#64748b; margin-top:2px;">' + escapeHtml(t.desc) + '</div>' : '') +
+                                '</td>' +
+                                '<td style="padding:8px 4px; border-bottom:1px solid #d5d9e0; text-align:center; vertical-align:top; font-size:11px;">' + escapeHtml(t.assignee) + '</td>' +
+                                '<td style="padding:8px 4px; border-bottom:1px solid #d5d9e0; text-align:center; vertical-align:top; font-size:11px;">' + escapeHtml(t.beneficiary || '—') + '</td>' +
+                                '<td style="padding:8px 4px; border-bottom:1px solid #d5d9e0; text-align:center; vertical-align:top; font-size:11px;">' + escapeHtml(t.priority) + '</td>' +
+                                '<td style="padding:8px 4px; border-bottom:1px solid #d5d9e0; text-align:center; vertical-align:top; font-size:11px; direction:ltr;">' + formatDateDisplay(t.dueDate) + '</td>' +
+                                '<td style="padding:8px 4px; border-bottom:1px solid #d5d9e0; text-align:center; vertical-align:top; font-size:11px;">' + statusHtml + '</td>' +
+                                '<td style="padding:8px 6px; border-bottom:1px solid #d5d9e0; vertical-align:top; font-size:10px; color:#475569;">' + escapeHtml(t.notes || '') + '</td>' +
+                            '</tr>';
+                    }).join('');
+                }
+
+                var assigneeBars = ['رهام', 'نوره'].map(function (name) {
+                    var assigned = currentTasks.filter(function (t) { return (t.assignee || '').indexOf(name) !== -1; });
+                    var tCount = assigned.length;
+                    var dCount = assigned.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                    var pct = tCount > 0 ? Math.round((dCount / tCount) * 100) : 0;
+                    return '' +
+                        '<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">' +
+                            '<span style="width:42px; font-weight:700; font-size:11px;">' + name + '</span>' +
+                            '<div style="flex:1; height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden;">' +
+                                '<div style="width:' + pct + '%; height:100%; background:#E0A82E;"></div>' +
+                            '</div>' +
+                            '<span style="width:48px; text-align:left; font-size:11px; font-weight:700;">' + dCount + ' من ' + tCount + '</span>' +
+                        '</div>';
+                }).join('');
+
+                var monthBars = Object.keys(state.months).map(function (mName) {
+                    var ts = (state.months[mName].tasks || []).filter(function (t) { return t.section !== 'carried'; });
+                    if (ts.length === 0 && mName !== state.currentMonth) return '';
+                    var d = ts.filter(function (t) { return t.status === 'تم الإنجاز'; }).length;
+                    var p = ts.length > 0 ? Math.round((d / ts.length) * 100) : 0;
+                    var c = mName === state.currentMonth ? '#3B4CCA' : '#E0A82E';
+                    return '' +
+                        '<div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">' +
+                            '<span style="width:82px; font-weight:' + (mName === state.currentMonth ? '800' : '600') + '; font-size:11px;">' + escapeHtml(mName) + '</span>' +
+                            '<div style="flex:1; height:8px; background:#e5e7eb; border-radius:999px; overflow:hidden;">' +
+                                '<div style="width:' + p + '%; height:100%; background:' + c + ';"></div>' +
+                            '</div>' +
+                            '<span style="width:36px; text-align:left; font-size:11px; font-weight:700; direction:ltr;">' + p + '%</span>' +
+                        '</div>';
+                }).join('');
+
+                sheet.innerHTML = '' +
+                    '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">' +
+                        '<div>' +
+                            '<h1 style="margin:0 0 4px 0; font-size:19px; font-weight:800; color:#1E293B;">التقرير الشهري لإدارة التدريب والتطوير</h1>' +
+                            '<p style="margin:0; font-size:12px; color:#525866;">' + escapeHtml(state.currentMonth) + ' — مقدّم إلى مدير الموارد البشرية</p>' +
+                        '</div>' +
+                        '<div style="display:flex; align-items:center; gap:8px;">' +
+                            '<div style="text-align:left; line-height:1.1;">' +
+                                '<div style="font-size:13px; font-weight:800; color:#33373B; letter-spacing:1px;">TAYSEER</div>' +
+                                '<div style="font-size:13px; font-weight:800; color:#D49B24;">التيسير</div>' +
+                            '</div>' +
+                            '<svg width="42" height="42" viewBox="0 0 100 100" fill="none">' +
+                                '<path d="M50 8L88 46L70 64L50 44L30 64L12 46L50 8Z" fill="#E0A82E"/>' +
+                                '<path d="M50 92L12 54L30 36L50 56L70 36L88 54L50 92Z" fill="#D49B24"/>' +
+                                '<path d="M50 30L70 50L50 70L30 50L50 30Z" fill="#FFFFFF"/>' +
+                            '</svg>' +
+                        '</div>' +
+                    '</div>' +
+
+                    '<div style="background:#F9D876; border-radius:4px; padding:12px 10px; display:grid; grid-template-columns:repeat(5, 1fr); text-align:center; margin-bottom:14px;">' +
+                        '<div><div style="font-size:20px; font-weight:800; color:#1E293B;">' + rate + '%</div><div style="font-size:10px; font-weight:700;">نسبة الإنجاز</div></div>' +
+                        '<div><div style="font-size:20px; font-weight:800; color:#1E293B;">' + completed + ' / ' + total + '</div><div style="font-size:10px; font-weight:700;">مكتملة من الإجمالي</div></div>' +
+                        '<div><div style="font-size:20px; font-weight:800; color:#1E293B;">' + incomplete + '</div><div style="font-size:10px; font-weight:700;">غير مكتملة</div></div>' +
+                        '<div><div style="font-size:20px; font-weight:800; color:#1E293B;">' + late + '</div><div style="font-size:10px; font-weight:700;">متأخرة</div></div>' +
+                        '<div><div style="font-size:20px; font-weight:800; color:#1E293B;">' + carriedOpen + '</div><div style="font-size:10px; font-weight:700;">مرحلة مفتوحة</div></div>' +
+                    '</div>' +
+
+                    (state.isSample ? '<div style="font-size:10px; font-weight:700; color:#b91c1c; margin-bottom:8px;">يتضمن التقرير أمثلة توضيحية وليست بيانات فعلية.</div>' : '') +
+
+                    '<h2 style="font-size:13px; font-weight:800; margin:12px 0 6px 0; color:#1E293B;">مهام الشهر</h2>' +
+                    '<table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:14px;">' +
+                        '<thead><tr style="border-bottom:2px solid #33373B; text-align:right;">' +
+                            '<th style="padding:6px; width:27%;">المهمة</th>' +
+                            '<th style="padding:6px; text-align:center; width:10%;">المنفّذ</th>' +
+                            '<th style="padding:6px; text-align:center; width:14%;">المستفيد</th>' +
+                            '<th style="padding:6px; text-align:center; width:9%;">الأولوية</th>' +
+                            '<th style="padding:6px; text-align:center; width:13%;">الموعد المستهدف</th>' +
+                            '<th style="padding:6px; text-align:center; width:11%;">الحالة</th>' +
+                            '<th style="padding:6px; width:16%;">ملاحظات</th>' +
+                        '</tr></thead>' +
+                        '<tbody>' + makePrintRows(currentTasks) + '</tbody>' +
+                    '</table>' +
+
+                    '<h2 style="font-size:13px; font-weight:800; margin:12px 0 6px 0; color:#1E293B;">مهام مرحلة من أشهر سابقة</h2>' +
+                    '<table style="width:100%; border-collapse:collapse; font-size:11px; margin-bottom:16px;">' +
+                        '<thead><tr style="border-bottom:2px solid #33373B; text-align:right;">' +
+                            '<th style="padding:6px; width:27%;">المهمة</th>' +
+                            '<th style="padding:6px; text-align:center; width:10%;">المنفّذ</th>' +
+                            '<th style="padding:6px; text-align:center; width:14%;">المستفيد</th>' +
+                            '<th style="padding:6px; text-align:center; width:9%;">الأولوية</th>' +
+                            '<th style="padding:6px; text-align:center; width:13%;">الموعد المستهدف</th>' +
+                            '<th style="padding:6px; text-align:center; width:11%;">الحالة</th>' +
+                            '<th style="padding:6px; width:16%;">ملاحظات</th>' +
+                        '</tr></thead>' +
+                        '<tbody>' + makePrintRows(carriedTasks) + '</tbody>' +
+                    '</table>' +
+
+                    '<div class="avoid-break" style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">' +
+                        '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+                            '<h3 style="margin:0 0 10px 0; font-size:12px; font-weight:800; color:#1E293B;">الإنجاز حسب المنفّذ</h3>' +
+                            assigneeBars +
+                        '</div>' +
+                        '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:12px;">' +
+                            '<h3 style="margin:0 0 10px 0; font-size:12px; font-weight:800; color:#1E293B;">نسبة الإنجاز شهريًا</h3>' +
+                            monthBars +
+                        '</div>' +
+                    '</div>' +
+
+                    '<div class="avoid-break" style="border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:16px; font-size:11px;">' +
+                        '<h3 style="margin:0 0 8px 0; font-size:12px; font-weight:800; color:#1E293B;">ملخص وملاحظات الشهر</h3>' +
+                        '<p style="margin:0 0 6px 0;"><strong>أبرز ما تحقق:</strong> ' + escapeHtml(mObj.achievements || '—') + '</p>' +
+                        '<p style="margin:0 0 6px 0;"><strong>التحديات والدعم المطلوب:</strong> ' + escapeHtml(mObj.challenges || '—') + '</p>' +
+                        '<p style="margin:0;"><strong>التوصيات والخطوات القادمة:</strong> ' + escapeHtml(mObj.recommendations || '—') + '</p>' +
+                    '</div>' +
+
+                    '<div class="avoid-break" style="display:grid; grid-template-columns:1fr 1fr; gap:32px; text-align:center; padding-top:12px; border-top:1px solid #e2e8f0; font-size:11px;">' +
+                        '<div><div style="font-weight:800; margin-bottom:28px;">إعداد: إدارة التدريب والتطوير</div><div style="width:160px; margin:0 auto; border-bottom:1px dashed #94a3b8;"></div></div>' +
+                        '<div><div style="font-weight:800; margin-bottom:28px;">مراجعة واعتماد: مدير الموارد البشرية</div><div style="width:160px; margin:0 auto; border-bottom:1px dashed #94a3b8;"></div></div>' +
+                    '</div>' +
+
+                    '<div style="display:flex; justify-content:space-between; font-size:9.5px; color:#64748b; margin-top:14px; padding-top:6px; border-top:1px solid #f1f5f9;">' +
+                        '<span>التقرير الشهري لإدارة التدريب والتطوير — التيسير (TAYSEER)</span>' +
+                        '<span>صفحة 1 من 1</span>' +
+                    '</div>';
+            }
+
+            // تعريض الدوال للنافذة العامة (window) لضمان عمل onclick بنسبة 100%
+            window.saveMeta = function () {
+                var mObj = getCurrentMonthObj();
+                mObj.achievements = document.getElementById('admin-achievements').value;
+                mObj.challenges = document.getElementById('admin-challenges').value;
+                mObj.recommendations = document.getElementById('admin-recommendations').value;
+                saveState();
+            };
+
+            window.onMonthChange = function (newMonth) {
+                if (!state.months[newMonth]) return;
+                state.currentMonth = newMonth;
+                saveState();
+                syncHeaderAndMeta();
+                renderAll();
+                showToast('تم التبديل إلى شهر ' + newMonth, 'info');
+            };
+
+            window.renderAll = renderAll;
+
+            window.quickUpdateStatus = function (id, newStatus) {
+                var task = getCurrentMonthObj().tasks.find(function (t) { return t.id === id; });
+                if (!task) return;
+                task.status = newStatus;
+                if (newStatus === 'تم الإنجاز') task.isLate = false;
+                saveState();
+                renderAll();
+                showToast('تم تحديث الحالة');
+            };
+
+            window.quickUpdateAssignee = function (id, newAssignee) {
+                var task = getCurrentMonthObj().tasks.find(function (t) { return t.id === id; });
+                if (!task) return;
+                task.assignee = newAssignee;
+                saveState();
+                renderAll();
+                showToast('تم تحديث المنفّذ');
+            };
+
+            window.openTaskModal = function (isEdit) {
+                var modal = document.getElementById('task-modal');
+                var titleEl = document.getElementById('task-modal-title');
+                var delBtn = document.getElementById('delete-task-btn');
+                if (!modal) return;
+
+                titleEl.textContent = isEdit ? 'تعديل المهمة' : 'إضافة مهمة جديدة';
+                if (isEdit) delBtn.classList.remove('hidden');
+                else delBtn.classList.add('hidden');
+
+                if (!isEdit) {
+                    document.getElementById('task-form').reset();
+                    document.getElementById('task-id').value = '';
+                    document.getElementById('task-section').value = 'current';
+                    var today = new Date();
+                    var yyyy = today.getFullYear();
+                    var mm = String(today.getMonth() + 1).padStart(2, '0');
+                    var dd = String(today.getDate()).padStart(2, '0');
+                    document.getElementById('task-due-date').value = yyyy + '-' + mm + '-' + dd;
+                }
+
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            };
+
+            window.closeTaskModal = function () {
+                var modal = document.getElementById('task-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            };
+
+            window.editTask = function (id) {
+                var task = getCurrentMonthObj().tasks.find(function (t) { return t.id === id; });
+                if (!task) return;
+                document.getElementById('task-id').value = String(task.id);
+                document.getElementById('task-section').value = task.section || 'current';
+                document.getElementById('task-title').value = task.title || '';
+                document.getElementById('task-desc').value = task.desc || '';
+                document.getElementById('task-assignee').value = task.assignee || 'رهام';
+                document.getElementById('task-priority').value = task.priority || 'متوسطة';
+                document.getElementById('task-beneficiary').value = task.beneficiary || '';
+                document.getElementById('task-due-date').value = task.dueDate || '';
+                document.getElementById('task-status').value = task.status || 'قيد التنفيذ';
+                document.getElementById('task-is-late').checked = !!task.isLate;
+                document.getElementById('task-notes').value = task.notes || '';
+                window.openTaskModal(true);
+            };
+
+            window.deleteTaskById = function (id) {
+                var mObj = getCurrentMonthObj();
+                mObj.tasks = mObj.tasks.filter(function (t) { return t.id !== id; });
+                saveState();
+                renderAll();
+                showToast('تم حذف المهمة', 'info');
+            };
+
+            window.deleteEditingTask = function () {
+                var idVal = Number(document.getElementById('task-id').value);
+                if (!idVal) return;
+                window.deleteTaskById(idVal);
+                window.closeTaskModal();
+            };
+
+            window.openMonthModal = function () {
+                var modal = document.getElementById('month-modal');
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.style.display = 'flex';
+            };
+
+            window.closeMonthModal = function () {
+                var modal = document.getElementById('month-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            };
+
+            window.openPrintPreview = function () {
+                renderPrintSheet();
+                var overlay = document.getElementById('print-preview-overlay');
+                if (!overlay) return;
+                overlay.classList.remove('hidden');
+                overlay.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+            };
+
+            window.closePrintPreview = function () {
+                var overlay = document.getElementById('print-preview-overlay');
+                if (!overlay) return;
+                overlay.classList.add('hidden');
+                overlay.style.display = 'none';
+                document.body.style.overflow = '';
+            };
+
+            window.triggerActualPrint = function () {
+                try {
+                    window.print();
+                } catch (e) {
+                    showToast('يمكنك الحفظ من قائمة المتصفح (مشاركة ← حفظ كـ PDF)', 'info');
+                }
+            };
+
+            window.clearSampleData = function () {
+                var mObj = getCurrentMonthObj();
+                mObj.tasks = [];
+                state.isSample = false;
+                saveState();
+                syncHeaderAndMeta();
+                renderAll();
+                showToast('تم حذف الأمثلة، يمكنك الآن إضافة مهامك الفعلية', 'info');
+            };
+
+            window.resetToDefaults = function () {
+                state = cloneObj(DEFAULT_DATA);
+                saveState();
+                populateMonthSelect();
+                syncHeaderAndMeta();
+                renderAll();
+                showToast('تمت استعادة البيانات الافتراضية');
+            };
+
+            window.triggerExcelImport = function () {
+                var inp = document.getElementById('excel-import-input');
+                if (inp) inp.click();
+            };
+
+            window.handleExcelImport = function (event) {
+                var file = event.target.files && event.target.files[0];
+                if (!file) return;
+                if (typeof XLSX === 'undefined') {
+                    showToast('مكتبة Excel غير متاحة حالياً (تأكد من الاتصال بالإنترنت)', 'error');
+                    event.target.value = '';
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        var data = new Uint8Array(e.target.result);
+                        var wb = XLSX.read(data, { type: 'array', codepage: 65001 });
+                        var ws = wb.Sheets[wb.SheetNames[0]];
+                        var rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                        var mObj = getCurrentMonthObj();
+                        var nextId = mObj.tasks.length > 0
+                            ? Math.max.apply(null, mObj.tasks.map(function (t) { return t.id; })) + 1
+                            : 1;
+                        var added = 0;
+
+                        rows.forEach(function (row) {
+                            var keys = Object.keys(row);
+                            function findVal(kws) {
+                                var foundKey = keys.find(function (k) {
+                                    var lower = String(k).toLowerCase();
+                                    return kws.some(function (kw) { return lower.indexOf(kw) !== -1; });
+                                });
+                                return foundKey !== undefined ? String(row[foundKey]).trim() : '';
+                            }
+                            var title = findVal(['المهمة', 'مهمة', 'task', 'title']);
+                            if (!title) return;
+                            var sectionRaw = findVal(['القسم', 'مرحلة', 'section']);
+                            var section = sectionRaw.indexOf('مرحل') !== -1 ? 'carried' : 'current';
+                            var statusRaw = findVal(['الحالة', 'حالة', 'status']);
+                            var status = (statusRaw.indexOf('إنجاز') !== -1 || statusRaw.indexOf('مكتمل') !== -1)
+                                ? 'تم الإنجاز'
+                                : statusRaw.indexOf('لم تبدأ') !== -1 ? 'لم تبدأ' : 'قيد التنفيذ';
+                            var isLate = statusRaw.indexOf('متأخر') !== -1;
+                            var priorityRaw = findVal(['الأولوية', 'أولوية', 'priority']);
+                            var priority = priorityRaw.indexOf('عالي') !== -1 ? 'عالية' : priorityRaw.indexOf('منخفض') !== -1 ? 'منخفضة' : 'متوسطة';
+                            var assignee = findVal(['المنفذ', 'المنفّذ', 'المسؤول', 'assignee']);
+                            if (assignee.indexOf('رهام') !== -1 && assignee.indexOf('نور') !== -1) assignee = 'رهام ونوره';
+                            else if (assignee.indexOf('نور') !== -1) assignee = 'نوره';
+                            else assignee = 'رهام';
+
+                            mObj.tasks.push({
+                                id: nextId++,
+                                section: section,
+                                title: title,
+                                desc: findVal(['الوصف', 'وصف', 'desc']),
+                                assignee: assignee,
+                                beneficiary: findVal(['المستفيد', 'مستفيد', 'beneficiary']) || 'الجميع',
+                                priority: priority,
+                                dueDate: findVal(['الموعد', 'تاريخ', 'date']),
+                                status: status,
+                                isLate: isLate,
+                                notes: findVal(['ملاحظات', 'ملاحظة', 'notes'])
+                            });
+                            added++;
+                        });
+
+                        if (added > 0) {
+                            state.isSample = false;
+                            saveState();
+                            syncHeaderAndMeta();
+                            renderAll();
+                            showToast('تم استيراد ' + added + ' مهمة بنجاح');
+                        } else {
+                            showToast('لم يتم العثور على مهام صالحة في الملف', 'error');
+                        }
+                    } catch (err) {
+                        showToast('تعذّر قراءة ملف Excel/CSV', 'error');
+                    } finally {
+                        event.target.value = '';
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            };
+
+            window.exportToCSV = function () {
+                var mObj = getCurrentMonthObj();
+                var headers = ['القسم', 'المهمة', 'الوصف', 'المنفّذ', 'المستفيد', 'الأولوية', 'الموعد المستهدف', 'الحالة', 'ملاحظات'];
+                var rows = (mObj.tasks || []).map(function (t) {
+                    return [
+                        t.section === 'carried' ? 'مهام مرحلة من أشهر سابقة' : 'مهام الشهر',
+                        '"' + String(t.title || '').replace(/"/g, '""') + '"',
+                        '"' + String(t.desc || '').replace(/"/g, '""') + '"',
+                        '"' + String(t.assignee || '').replace(/"/g, '""') + '"',
+                        '"' + String(t.beneficiary || '').replace(/"/g, '""') + '"',
+                        '"' + String(t.priority || '').replace(/"/g, '""') + '"',
+                        t.dueDate || '',
+                        '"' + t.status + (t.isLate && t.status !== 'تم الإنجاز' ? ' (متأخرة)' : '') + '"',
+                        '"' + String(t.notes || '').replace(/"/g, '""') + '"'
+                    ].join(',');
+                });
+                var csv = '\uFEFF' + [headers.join(',')].concat(rows).join('\n');
+                try {
+                    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'تقرير_التدريب_والتطوير_' + state.currentMonth.replace(/\s+/g, '_') + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('تم تصدير تقرير ' + state.currentMonth + ' بصيغة CSV');
+                } catch (e) {
+                    showToast('تعذّر التصدير في هذا المتصفح', 'error');
+                }
+            };
+
+            function initApp() {
+                loadState();
+                populateMonthSelect();
+                syncHeaderAndMeta();
+                renderAll();
+
+                var taskForm = document.getElementById('task-form');
+                if (taskForm) {
+                    taskForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var mObj = getCurrentMonthObj();
+                        var idVal = document.getElementById('task-id').value;
+                        var status = document.getElementById('task-status').value;
+                        var isLate = status === 'تم الإنجاز' ? false : document.getElementById('task-is-late').checked;
+
+                        var payload = {
+                            section: document.getElementById('task-section').value,
+                            title: document.getElementById('task-title').value.trim(),
+                            desc: document.getElementById('task-desc').value.trim(),
+                            assignee: document.getElementById('task-assignee').value,
+                            priority: document.getElementById('task-priority').value,
+                            beneficiary: document.getElementById('task-beneficiary').value.trim(),
+                            dueDate: document.getElementById('task-due-date').value,
+                            status: status,
+                            isLate: isLate,
+                            notes: document.getElementById('task-notes').value.trim()
+                        };
+
+                        if (idVal) {
+                            var numId = Number(idVal);
+                            var idx = mObj.tasks.findIndex(function (t) { return t.id === numId; });
+                            if (idx !== -1) {
+                                mObj.tasks[idx] = Object.assign({ id: numId }, payload);
+                                showToast('تم تعديل المهمة بنجاح');
+                            }
+                        } else {
+                            var nextId = mObj.tasks.length > 0
+                                ? Math.max.apply(null, mObj.tasks.map(function (t) { return t.id; })) + 1
+                                : 1;
+                            mObj.tasks.push(Object.assign({ id: nextId }, payload));
+                            showToast('تمت إضافة المهمة بنجاح');
+                        }
+
+                        saveState();
+                        renderAll();
+                        window.closeTaskModal();
+                    });
+                }
+
+                var monthForm = document.getElementById('month-form');
+                if (monthForm) {
+                    monthForm.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        var month = document.getElementById('new-month-select').value;
+                        var year = document.getElementById('new-year-select').value;
+                        var name = month + ' ' + year;
+                        if (!state.months[name]) {
+                            state.months[name] = { achievements: '', challenges: '', recommendations: '', tasks: [] };
+                            showToast('تم إنشاء شهر «' + name + '» بنجاح');
+                        } else {
+                            showToast('تم فتح شهر «' + name + '»', 'info');
+                        }
+                        state.currentMonth = name;
+                        saveState();
+                        populateMonthSelect();
+                        syncHeaderAndMeta();
+                        renderAll();
+                        window.closeMonthModal();
+                    });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
